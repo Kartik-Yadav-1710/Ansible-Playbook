@@ -2,4 +2,4 @@
   hosts: Servers
   become: yes
   roles:
-    - /home/ubuntu/ansible-project/roles/docker
+    - /home/ubuntu/Ansible-Playbook/roles/docker
