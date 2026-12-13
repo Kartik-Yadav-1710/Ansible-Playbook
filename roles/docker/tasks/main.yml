@@ -1,0 +1,68 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for roles/docker
+- name: Update Ubuntu System
+  apt:
+    name: "*"
+    state: latest
+    update_cache: yes
+  when: ansible_facts['distribution'] == "Ubuntu"
+
+- name: Update RedHat System
+  dnf:
+    name: "*"
+    state: latest
+    update_cache: yes
+  when: ansible_facts['distribution'] == "RedHat"
+
+- name: Install Docker on ubuntu
+  apt:
+    name: docker.io
+    state: present
+    update_cache: yes
+  when: ansible_facts['distribution'] == "Ubuntu"
+
+- name: Add Docker repository on RedHat
+  get_url:
+    url: https://download.docker.com/linux/rhel/docker-ce.repo
+    dest: /etc/yum.repos.d/docker-ce.repo
+    mode: '0644'
+  when: ansible_facts['distribution'] == "RedHat"
+    
+- name: Install Docker on RedHat
+  dnf:
+    name:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+    state: present
+    update_cache: yes
+  when: ansible_facts['distribution'] == "RedHat"
+
+- name: Add user to the docker group   #sudo usermod -aG docker ubuntu
+  user:
+    name: "{{ ansible_user }}"
+    groups: docker
+    append: true
+    
+- name: Start and enable Docker  #newgrp docker OR #sudo systemctl start docker
+  service: 
+    name: docker
+    state: started   #It can be put in handlers file
+    enabled: yes
+
+- name: Docker version
+  command: docker --version
+  register: docker_version
+
+- name: Show docker version
+  debug:
+    msg: "{{ docker_version }}"
+
+- name: Running containers
+  command: docker ps
+  register: docker_containers
+
+- name: Show running containers
+  debug:
+    msg: "{{ docker_containers }}"

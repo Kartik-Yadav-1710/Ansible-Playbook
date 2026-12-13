@@ -1,0 +1,5 @@
+- name: Install Docker
+  hosts: Servers
+  become: yes
+  roles:
+    - /home/ubuntu/ansible-project/roles/docker
